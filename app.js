@@ -191,7 +191,11 @@ const LESSONS = [
   { id:'progressions', title:'7. ダイアトニックと進行',    desc:'定番パターンを聴く' },
   { id:'rhythm',       title:'8. リズムと拍子',            desc:'メトロノームと音符の長さ' },
   { id:'quiz',         title:'9. 耳トレ・クイズ',          desc:'度数・コード・スケール当て' },
-  { id:'glossary',     title:'10. 用語集・まとめ表',       desc:'言葉の確認' },
+  { id:'modes',        title:'11. モード詳論',             desc:'7つの旋法と特性音' },
+  { id:'functions',    title:'12. 機能和声とカデンツ',     desc:'T・S・D と終止形、二次ドミナント' },
+  { id:'borrowed',     title:'13. 借用和音と転調',         desc:'モーダルインターチェンジ' },
+  { id:'tensions',     title:'14. テンションとヴォイシング', desc:'9・11・13度とルートレス' },
+  { id:'glossary',     title:'15. 用語集・まとめ表',       desc:'言葉の確認' },
 ];
 const DONE_KEY = 'ongaku-lab-done-v1';
 function loadDone(){ try { return JSON.parse(localStorage.getItem(DONE_KEY)) || {}; } catch { return {}; } }
@@ -863,6 +867,17 @@ const GLOSSARY = [
   ['テンション', 'コードに9度・11度・13度などを加えた彩りの音。'],
   ['シンコペーション', '拍の裏にアクセントを置いて生まれる推進力。'],
   ['BPM', '1分間の拍数。テンポの単位。'],
+  ['モード（旋法）', 'スケールを始める音を変えて得られる7種の音階。特性音が性格を決める。'],
+  ['特性音', 'そのモードらしさを決める音（ドリアンの♮6、リディアンの♯4など）。'],
+  ['機能和声', 'コードをトニック／サブドミナント／ドミナントの役割で捉える考え方。'],
+  ['カデンツ', 'フレーズの締め方。完全終止・変格終止・偽終止・半終止など。'],
+  ['セカンダリードミナント', 'V 以外のコードに一時的に向けるドミナント（例：V/V）。'],
+  ['借用和音', '平行短調など別のモードから借りてきたコード。モーダルインターチェンジ。'],
+  ['ピボットコード', '転調の前後両方のキーに共通し、橋渡しになるコード。'],
+  ['ガイドトーン', 'コードの性格を決める3度と7度の音。'],
+  ['アボイドノート', '濁りの原因になるため通常避けるテンション（maj7での11度など）。'],
+  ['ルートレスヴォイシング', 'ルートをベースに任せ、3・7・テンション中心で弾く並べ方。'],
+  ['ドロップ2', '和音の上から2番目の音をオクターブ下げて広げるヴォイシング手法。'],
 ];
 function initGlossary(){
   document.getElementById('glossary-list').innerHTML =
@@ -873,6 +888,281 @@ function initGlossary(){
   });
   html += '</table>';
   document.getElementById('quick-table').innerHTML = html;
+}
+
+// =========================================================
+// 共通：コード列を順に再生するプレイヤー
+// =========================================================
+function playChordSeq(piano, seq, readoutEl, { perChord = 1.05, bass = true } = {}){
+  ensureAudio();
+  seq.forEach((c, i) => {
+    setTimeout(() => {
+      playNotes(c.midis, { dur: perChord + 0.35, vol: 0.9 });
+      if(bass) playTone(c.root - 12, 0, perChord, 0.6);
+      if(piano) piano.highlight(c.midis, c.root);
+      if(readoutEl) readoutEl.textContent = `♪ ${c.label}`;
+    }, i * perChord * 1000);
+  });
+}
+function triadMidis(root, typeKey){ return TRIADS[typeKey].steps.map(s => root + s); }
+function seventhMidis(root, typeKey){ return SEVENTHS[typeKey].steps.map(s => root + s); }
+
+// =========================================================
+// 11. モード詳論
+// =========================================================
+const MODES = [
+  { id:'ionian',     label:'イオニアン', degree:0, char:'（メジャースケールそのもの）', desc:'明るく安定。すべての基準です。' },
+  { id:'dorian',     label:'ドリアン', degree:1, char:'♮6度（マイナーなのに6度が高い）', desc:'マイナー系だが少し明るい。ファンク、ジャズ、ケルト音楽の色。So What（Miles Davis）はこのモードです。' },
+  { id:'phrygian',   label:'フリジアン', degree:2, char:'♭2度', desc:'暗くエキゾチック。フラメンコ、メタル、ヒップホップの不穏なループに。' },
+  { id:'lydian',     label:'リディアン', degree:3, char:'♯4度', desc:'浮遊感のある明るさ。映画音楽で「夢・希望・宇宙」を表す定番。' },
+  { id:'mixolydian', label:'ミクソリディアン', degree:4, char:'♭7度', desc:'メジャー系だが渋みがある。ロックンロール、ブルースロック、AC/DCの色。' },
+  { id:'aeolian',    label:'エオリアン', degree:5, char:'（ナチュラルマイナーそのもの）', desc:'標準的な短調の暗さ。バラードの切なさ。' },
+  { id:'locrian',    label:'ロクリアン', degree:6, char:'♭2度と♭5度', desc:'トニックが減三和音になり最も不安定。単独ではほぼ使われず、m7(♭5)コードのスケールとして登場します。' },
+];
+function modeSteps(degree){
+  const base = SCALES.major.steps;
+  const out = [];
+  for(let i = 0; i < 7; i++){
+    const j = i + degree;
+    out.push(base[j % 7] + (j >= 7 ? 12 : 0) - base[degree]);
+  }
+  return out;
+}
+function initModes(){
+  const rootSel = document.getElementById('mode-root');
+  const typeSel = document.getElementById('mode-type');
+  fillRootSelect(rootSel);
+  typeSel.innerHTML = MODES.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+  typeSel.value = 'dorian';
+  const piano = buildPiano(document.getElementById('piano-mode'), { from: 48, to: 83 });
+
+  // 見取り図
+  let html = '<table><tr><th>モード</th><th>親メジャーから</th><th>特性音</th><th>雰囲気</th></tr>';
+  MODES.forEach(m => {
+    const st = modeSteps(m.degree);
+    const diffs = st.map((s, i) => i === 0 ? '' : (s - st[i-1] === 2 ? '全' : '半'));
+    html += `<tr><td><b>${m.label}</b></td><td>${m.degree + 1}番目の音から</td><td>${m.char}</td><td>${m.desc.split('。')[0]}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('mode-table').innerHTML = html;
+
+  function current(){
+    const root = parseInt(rootSel.value, 10);
+    const mode = MODES.find(m => m.id === typeSel.value);
+    const steps = modeSteps(mode.degree);
+    return { root, mode, steps, midis: steps.map(s => root + s) };
+  }
+  function render(){
+    const { root, mode, steps, midis } = current();
+    document.getElementById('mode-desc').textContent = mode.desc;
+    const diffs = steps.map((s, i) => i === 0 ? null : (s - steps[i-1] === 2 ? '全' : '半')).filter(Boolean);
+    document.getElementById('mode-formula').textContent = diffs.join(' ');
+    // モードの音は文字を1つずつ進めて綴る（例：Cドリアンは E♭・B♭）
+    const rootLetterIdx = LETTERS.indexOf(SHARP_NAMES[pc(root)].replace('♯',''));
+    const spelled = midis.map((m, i) => spell(m, LETTERS[(rootLetterIdx + i) % 7]).text);
+    const parentMidi = root - SCALES.major.steps[mode.degree];
+    const parentLetter = LETTERS[(rootLetterIdx - mode.degree + 14) % 7];
+    const parentName = spell(parentMidi, parentLetter).text;
+    document.getElementById('mode-parent').innerHTML =
+      `特性音：<b>${mode.char}</b> ／ 親メジャースケール：<b>${parentName} メジャー</b>と同じ音でできています`;
+    document.getElementById('mode-notes').textContent =
+      '構成音：' + spelled.join(' – ') + ` – ${spelled[0]}`;
+    piano.highlight([...midis, root + 12], root);
+  }
+  rootSel.addEventListener('change', render);
+  typeSel.addEventListener('change', render);
+  document.getElementById('mode-play').addEventListener('click', () => {
+    const { root, midis } = current();
+    const seq = [...midis, root + 12];
+    playNotes(seq, { stagger: 0.27, dur: 0.7 });
+    flashSequence(piano, seq, 270);
+  });
+  document.getElementById('mode-play-chord').addEventListener('click', () => {
+    const { root, midis } = current();
+    const tri = [midis[0], midis[2], midis[4]];
+    playNotes(tri, { dur: 1.4 });
+    piano.highlight(tri, root);
+  });
+  render();
+}
+
+// =========================================================
+// 12. 機能和声とカデンツ
+// =========================================================
+const CADENCES = [
+  { name:'完全終止（V–I）', desc:'最も強い締め。曲の終わりの基本形。', chords:[['V', 55, 'major'], ['I', 60, 'major']] },
+  { name:'変格終止（IV–I）', desc:'「アーメン終止」。教会音楽由来の穏やかな締め。', chords:[['IV', 53, 'major'], ['I', 60, 'major']] },
+  { name:'偽終止（V–vi）', desc:'I に行くと思わせて vi へ。意外性でフレーズが続く。', chords:[['V', 55, 'major'], ['vi', 57, 'minor']] },
+  { name:'半終止（I–V）', desc:'V で止まる「続きます」感のある締め。', chords:[['I', 60, 'major'], ['V', 55, 'major']] },
+  { name:'ii–V–I', desc:'ジャズの基本形。S→D→T のフルコース。', chords:[['ii', 62, 'minor'], ['V', 55, 'major'], ['I', 60, 'major']] },
+];
+function initFunctions(){
+  const piano = buildPiano(document.getElementById('piano-functions'), { from: 48, to: 83 });
+  const readout = document.getElementById('functions-now');
+  document.getElementById('function-table').innerHTML =
+    '<table><tr><th>機能</th><th>役割</th><th>キー＝C のコード</th></tr>' +
+    '<tr><td><b>トニック（T）</b></td><td>安定・帰着点</td><td>I（C）, iii（Em）, vi（Am）</td></tr>' +
+    '<tr><td><b>サブドミナント（S）</b></td><td>展開・広がり</td><td>ii（Dm）, IV（F）</td></tr>' +
+    '<tr><td><b>ドミナント（D）</b></td><td>緊張・解決への欲求</td><td>V（G）, vii°（Bdim）</td></tr></table>';
+  const list = document.getElementById('cadence-list');
+  CADENCES.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'btn secondary'; b.type = 'button';
+    b.textContent = `▶ ${c.name}`;
+    b.title = c.desc;
+    b.addEventListener('click', () => {
+      readout.textContent = `${c.name}：${c.desc}`;
+      const seq = c.chords.map(([label, root, type]) => ({
+        label: `${label}（${chordName(root, TRIADS[type])}）`, root, midis: triadMidis(root, type),
+      }));
+      playChordSeq(piano, seq, readout, { perChord: 1.15 });
+    });
+    list.appendChild(b);
+  });
+  document.getElementById('secdom-play').addEventListener('click', () => {
+    const seq = [
+      { label:'I（C）', root: 60, midis: triadMidis(60, 'major') },
+      { label:'V/V（D7）', root: 62, midis: seventhMidis(62, 'dom7') },
+      { label:'V（G7）', root: 55, midis: seventhMidis(55, 'dom7') },
+      { label:'I（C）', root: 60, midis: triadMidis(60, 'major') },
+    ];
+    playChordSeq(piano, seq, readout, { perChord: 1.15 });
+  });
+}
+
+// =========================================================
+// 13. 借用和音と転調
+// =========================================================
+const BORROWED = [
+  { label:'iv', name:'Fm', root:53, type:'minor', from:'サブドミナントマイナー。最もよく使われる借用。切ない影。' },
+  { label:'♭III', name:'E♭', root:63, type:'major', from:'壮大で映画音楽的。ロックのブリッジにも。' },
+  { label:'♭VI', name:'A♭', root:56, type:'major', from:'♭VII と組で使うと一気にスケール感が広がる。' },
+  { label:'♭VII', name:'B♭', root:58, type:'major', from:'ミクソリディアン的な渋さ。ロックの定番。' },
+  { label:'iiø', name:'Dm7(♭5)', root:62, type:'m7b5', from:'マイナーの ii。iv へ進む導入に。' },
+  { label:'i', name:'Cm', root:60, type:'minor', from:'トニックそのものの借用。同主調への転調の入口。' },
+];
+const BORROWED_PRESETS = [
+  { name:'C – F – Fm – C（サブドミナントマイナー）', chords:[['C', 60, 'major', 'tri'], ['F', 53, 'major', 'tri'], ['Fm', 53, 'minor', 'tri'], ['C', 60, 'major', 'tri']] },
+  { name:'C – A♭ – B♭ – C（♭VI–♭VII–I）', chords:[['C', 60, 'major', 'tri'], ['A♭', 56, 'major', 'tri'], ['B♭', 58, 'major', 'tri'], ['C', 60, 'major', 'tri']] },
+  { name:'C – E♭ – B♭ – C（♭III–♭VII–I）', chords:[['C', 60, 'major', 'tri'], ['E♭', 63, 'major', 'tri'], ['B♭', 58, 'major', 'tri'], ['C', 60, 'major', 'tri']] },
+];
+function initBorrowed(){
+  const piano = buildPiano(document.getElementById('piano-borrowed'), { from: 48, to: 83 });
+  const readout = document.getElementById('borrowed-now');
+  let html = '<table><tr><th>度数</th><th>コード</th><th>解説</th></tr>';
+  BORROWED.forEach(b => {
+    html += `<tr><td><b>${b.label}</b></td><td><button class="chip-btn" data-b="${b.label}">${b.name}</button></td><td>${b.from}</td></tr>`;
+  });
+  html += '</table>';
+  const table = document.getElementById('borrowed-table');
+  table.innerHTML = html;
+  table.querySelectorAll('[data-b]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const b = BORROWED.find(x => x.label === btn.dataset.b);
+      const midis = b.type === 'm7b5' ? seventhMidis(b.root, 'm7b5') : triadMidis(b.root, b.type);
+      playNotes(midis, { dur: 1.3 });
+      piano.highlight(midis, b.root);
+    });
+  });
+  const wrap = document.getElementById('borrowed-presets');
+  BORROWED_PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'btn secondary'; b.type = 'button';
+    b.textContent = '▶ ' + p.name;
+    b.addEventListener('click', () => {
+      const seq = p.chords.map(([label, root, type]) => ({
+        label, root, midis: triadMidis(root, type),
+      }));
+      playChordSeq(piano, seq, readout, { perChord: 1.15 });
+    });
+    wrap.appendChild(b);
+  });
+}
+
+// =========================================================
+// 14. テンションとヴォイシング
+// =========================================================
+const TENSIONS = {
+  maj9:       { label:'maj9', symbol:'maj9', steps:[0,4,7,11,14], parts:['ルート','長3度','完全5度','長7度','9度'], desc:'maj7 に 9度を足した、透明で広がりのある響き。' },
+  maj7s11:    { label:'maj7(♯11)', symbol:'maj7(♯11)', steps:[0,4,7,11,18], parts:['ルート','長3度','完全5度','長7度','♯11度'], desc:'リディアンの色。11度を半音上げることで濁りを消し、浮遊感に変えます。' },
+  dom9:       { label:'9（ドミナント9th）', symbol:'9', steps:[0,4,7,10,14], parts:['ルート','長3度','完全5度','短7度','9度'], desc:'ファンクのカッティングの定番。きらっとした推進力。' },
+  dom13:      { label:'13（ドミナント13th）', symbol:'13', steps:[0,4,7,10,14,21], parts:['ルート','長3度','完全5度','短7度','9度','13度'], desc:'ジャズギターのコンピングの顔。13度（6度）が甘さを加えます。' },
+  m9:         { label:'m9', symbol:'m9', steps:[0,3,7,10,14], parts:['ルート','短3度','完全5度','短7度','9度'], desc:'ネオソウル／ローファイの中心的な響き。メロウで都会的。' },
+  m11:        { label:'m11', symbol:'m11', steps:[0,3,7,10,17], parts:['ルート','短3度','完全5度','短7度','11度'], desc:'マイナーでは 11度が自然に馴染みます。ドリアン的な深さ。' },
+  dom7b9:     { label:'7(♭9)', symbol:'7(♭9)', steps:[0,4,7,10,13], parts:['ルート','長3度','完全5度','短7度','♭9度'], desc:'緊張感の強いオルタード寄りの色。V として使うと解決感が際立ちます。' },
+  dom7s5:     { label:'7(♯5)', symbol:'7(♯5)', steps:[0,4,8,10], parts:['ルート','長3度','増5度','短7度'], desc:'ホールトーン的な浮遊感を持つドミナント。' },
+};
+function initTensions(){
+  const rootSel = document.getElementById('tension-root');
+  const typeSel = document.getElementById('tension-type');
+  fillRootSelect(rootSel);
+  typeSel.innerHTML = Object.entries(TENSIONS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  const piano = buildPiano(document.getElementById('piano-tension'), { from: 36, to: 83 });
+
+  function current(){
+    const root = parseInt(rootSel.value, 10);
+    const t = TENSIONS[typeSel.value];
+    return { root, t, midis: t.steps.map(s => root + s) };
+  }
+  function spelledTones(){
+    const { root, t, midis } = current();
+    // 度数に応じた文字の進み方で綴る（例：Cm11 は E♭・B♭・F）
+    const STEP_LETTER = { 0:0, 3:2, 4:2, 6:4, 7:4, 8:4, 10:6, 11:6, 13:1, 14:1, 17:3, 18:3, 21:5 };
+    const rootLetterIdx = LETTERS.indexOf(SHARP_NAMES[pc(root)].replace('♯',''));
+    return midis.map((m, i) => spell(m, LETTERS[(rootLetterIdx + STEP_LETTER[t.steps[i]]) % 7]).text);
+  }
+  function render(){
+    const { root, t, midis } = current();
+    const names = spelledTones();
+    document.getElementById('tension-desc').textContent = t.desc;
+    document.getElementById('tension-stack').innerHTML = midis.map((m, i) =>
+      `<div class="block ${i === 0 ? 'root' : ''}"><b>${names[i]}</b><span>${t.parts[i]}</span></div>`).join('');
+    document.getElementById('tension-notes').textContent =
+      `${names[0]}${t.symbol} ＝ ` + names.join(' ＋ ');
+    piano.highlight(midis, root);
+  }
+  rootSel.addEventListener('change', render);
+  typeSel.addEventListener('change', render);
+  document.getElementById('tension-play-block').addEventListener('click', () => {
+    const { midis } = current();
+    playNotes(midis, { dur: 1.5 });
+    midis.forEach(m => flashKey(piano.els, m));
+  });
+  document.getElementById('tension-play-arp').addEventListener('click', () => {
+    const { midis } = current();
+    playNotes(midis, { stagger: 0.24, dur: 0.9 });
+    flashSequence(piano, midis, 240);
+  });
+  document.getElementById('tension-play-rootless').addEventListener('click', () => {
+    const { root, midis } = current();
+    // ルートを除き、3度を少し下げて左手らしく並べる
+    const rl = midis.slice(1).map((m, i) => i === 0 ? m - 12 : m);
+    const names = spelledTones();
+    playTone(root - 12, 0, 1.4, 0.7); // ベースだけ別に鳴らす想定
+    playNotes(rl, { dur: 1.5 });
+    piano.highlight(rl, null);
+    document.getElementById('tension-notes').textContent =
+      'ルートレス（ベースがルート担当）：' + names.slice(1).join(' ＋ ') + ' ＋ ベース ' + names[0];
+  });
+  document.getElementById('voicing-compare').addEventListener('click', () => {
+    const now = document.getElementById('voicing-now');
+    const dense = [60, 64, 67, 71, 74];
+    const rootless = [64, 71, 74, 79];
+    const drop2 = [59, 60, 64, 67, 74];
+    const seq = [
+      { label:'Cmaj9（密集ヴォイシング）', root: 60, midis: dense },
+      { label:'Cmaj9（ルートレス：3・7・9・5）', root: 60, midis: rootless },
+      { label:'Cmaj9（ドロップ2）', root: 60, midis: drop2 },
+    ];
+    seq.forEach((c, i) => {
+      setTimeout(() => {
+        playNotes(c.midis, { dur: 1.3 });
+        piano.highlight(c.midis, null);
+        now.textContent = '♪ ' + c.label;
+      }, i * 1500);
+    });
+  });
+  render();
 }
 
 // ---------- 初期化 ----------
@@ -887,5 +1177,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initProgressions();
   initRhythm();
   initQuiz();
+  initModes();
+  initFunctions();
+  initBorrowed();
+  initTensions();
   initGlossary();
 });

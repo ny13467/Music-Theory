@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>おんがく理論ラボ | 見て・聴いて学ぶ音楽理論</title>
 <meta name="description" content="音楽理論を体系的に、視覚的・聴覚的に学べるインタラクティブ学習アプリ。鍵盤・五線譜・五度圏を触って、音を聴きながら理解できます。">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2d6a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="音楽理論ラボ">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -26,7 +36,7 @@
     <!-- ============ ホーム ============ -->
     <section class="lesson" id="lesson-home" data-lesson="home">
       <h1>音楽理論を「見て・聴いて」学ぼう</h1>
-      <p class="lead">このアプリは、音楽理論を<strong>音の基礎 → 音階 → 度数 → コード → 五度圏 → コード進行 → リズム</strong>の順に、体系的に学べるように作られています。各レッスンでは鍵盤や五線譜が実際に動き、ボタンひとつで音が鳴るので、目と耳の両方で理解できます。</p>
+      <p class="lead">このアプリは、音楽理論を<strong>音の基礎 → 音階 → 度数 → コード → 五度圏 → コード進行 → リズム → 応用（モード・機能和声・借用和音・テンション）</strong>の順に、体系的に学べるように作られています。各レッスンでは鍵盤や五線譜が実際に動き、ボタンひとつで音が鳴るので、目と耳の両方で理解できます。</p>
       <div class="card">
         <h2>学び方のコツ</h2>
         <ol>
@@ -353,9 +363,144 @@
       <button class="btn complete-btn" data-complete="quiz">✓ このレッスンを完了にする</button>
     </section>
 
-    <!-- ============ 10. 用語集 ============ -->
+    <!-- ============ 11. モード詳論 ============ -->
+    <section class="lesson" id="lesson-modes" data-lesson="modes">
+      <h1>11. モード詳論（チャーチモード）</h1>
+      <p class="lead">メジャースケールを「どの音から始めるか」で並べ替えると、7つの<strong>モード（旋法）</strong>が生まれます。音の並びは同じでも、中心になる音が違うだけで性格がまったく変わります。ジャズ、ファンク、映画音楽の語彙の中心です。</p>
+
+      <div class="card">
+        <h2>モードを選んで聴き比べる</h2>
+        <div class="controls">
+          <label>中心の音（トニック）
+            <select id="mode-root"></select>
+          </label>
+          <label>モード
+            <select id="mode-type"></select>
+          </label>
+        </div>
+        <p id="mode-desc" class="desc"></p>
+        <p class="formula">並び方：<span id="mode-formula"></span></p>
+        <p id="mode-parent" class="desc"></p>
+        <div id="piano-mode" class="piano-wrap"></div>
+        <p id="mode-notes" class="readout"></p>
+        <div class="btn-row">
+          <button class="btn" id="mode-play">▶ スケールを鳴らす</button>
+          <button class="btn secondary" id="mode-play-chord">▶ 中心のコード（トニック）を鳴らす</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>モードの見取り図</h2>
+        <div id="mode-table"></div>
+        <ul>
+          <li>各モードには「これが鳴るとそのモードらしい」という<strong>特性音</strong>があります（ドリアンの ♮6、リディアンの ♯4 など）。</li>
+          <li>明るさの順はおよそ リディアン ＞ イオニアン ＞ ミクソリディアン ＞ ドリアン ＞ エオリアン ＞ フリジアン ＞ ロクリアン。</li>
+          <li>実践では「親メジャースケール」を共有するので、たとえば Dドリアンは Cメジャースケールと同じ音でできています。</li>
+        </ul>
+      </div>
+      <button class="btn complete-btn" data-complete="modes">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 12. 機能和声とカデンツ ============ -->
+    <section class="lesson" id="lesson-functions" data-lesson="functions">
+      <h1>12. 機能和声とカデンツ</h1>
+      <p class="lead">ダイアトニックコードには役割（機能）があります。<strong>トニック（T）＝安定、サブドミナント（S）＝展開、ドミナント（D）＝緊張</strong>。曲の起承転結は、この3機能の流れでできています。</p>
+
+      <div class="card">
+        <h2>3つの機能（キー＝C の場合）</h2>
+        <div id="function-table"></div>
+        <p>ドミナント（V, vii°）には三全音が含まれ、その不安定さがトニックへの解決を生みます。これが西洋音楽のエンジンです。</p>
+      </div>
+
+      <div class="card">
+        <h2>カデンツ（終止形）を聴く</h2>
+        <p>文章の句読点にあたる、フレーズの締め方です。</p>
+        <div id="cadence-list" class="btn-col"></div>
+        <div id="piano-functions" class="piano-wrap"></div>
+        <p id="functions-now" class="readout">カデンツを選ぶと、ここに進行が表示されます。</p>
+      </div>
+
+      <div class="card">
+        <h2>セカンダリードミナント</h2>
+        <p>V 以外のコードにも「一時的な V」を向けることができます。たとえば D7 は G（V）に対する V です（V/V と書きます）。ダイアトニックの外の音が一瞬混ざることで、進行に推進力と色が付きます。</p>
+        <div class="btn-row">
+          <button class="btn" id="secdom-play">▶ C → D7（V/V）→ G7（V）→ C を聴く</button>
+        </div>
+        <p>ジャズやポップスの「なんかおしゃれな転調感」の多くは、このセカンダリードミナントと次レッスンの借用和音で説明できます。</p>
+      </div>
+      <button class="btn complete-btn" data-complete="functions">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 13. 転調と借用和音 ============ -->
+    <section class="lesson" id="lesson-borrowed" data-lesson="borrowed">
+      <h1>13. 借用和音と転調</h1>
+      <p class="lead">平行短調（同じトニックのマイナーキー）からコードを借りてくる<strong>借用和音（モーダルインターチェンジ）</strong>は、メジャーキーに影と深みを与える定番テクニックです。</p>
+
+      <div class="card">
+        <h2>キー＝Cメジャーで借りられるコード</h2>
+        <div id="borrowed-table"></div>
+        <p class="hint">コード名をクリックすると鳴ります。ダイアトニックにはない ♭ が付く音が、借用らしさの正体です。</p>
+        <div id="piano-borrowed" class="piano-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>借用を使った進行を聴く</h2>
+        <div class="btn-col" id="borrowed-presets"></div>
+        <p id="borrowed-now" class="readout">進行を選ぶと、ここに表示されます。</p>
+        <ul>
+          <li><strong>iv（Fm）</strong>：メジャーキーでの Fm は「サブドミナントマイナー」。C へ戻る短調的カデンツは、J-POPのバラードで頻出します。</li>
+          <li><strong>♭VI–♭VII–I</strong>：映画音楽やロックの壮大な締め（マリオのゴールBGMでも有名な形）。</li>
+          <li>本格的な<strong>転調</strong>は、両キーに共通するコード（ピボットコード）を橋渡しにするのが基本。五度圏で隣り合うキーほど共通コードが多く、滑らかに移れます。</li>
+        </ul>
+      </div>
+      <button class="btn complete-btn" data-complete="borrowed">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 14. テンションとヴォイシング ============ -->
+    <section class="lesson" id="lesson-tensions" data-lesson="tensions">
+      <h1>14. テンションとヴォイシング</h1>
+      <p class="lead">コードトーンの上に 9度・11度・13度 を積む<strong>テンション</strong>と、音の並べ方＝<strong>ヴォイシング</strong>。同じコードでも、テンションと並びで表情が激変します。プロっぽさの核心部分です。</p>
+
+      <div class="card">
+        <h2>テンションコードを選ぶ</h2>
+        <div class="controls">
+          <label>ルート
+            <select id="tension-root"></select>
+          </label>
+          <label>コード
+            <select id="tension-type"></select>
+          </label>
+        </div>
+        <p id="tension-desc" class="desc"></p>
+        <div class="stack" id="tension-stack"></div>
+        <div id="piano-tension" class="piano-wrap"></div>
+        <p id="tension-notes" class="readout"></p>
+        <div class="btn-row">
+          <button class="btn" id="tension-play-block">▶ 同時に鳴らす</button>
+          <button class="btn" id="tension-play-arp">▶ 分散和音</button>
+          <button class="btn secondary" id="tension-play-rootless">▶ ルートレスで鳴らす</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>大事な考え方</h2>
+        <ul>
+          <li><strong>アボイドノート</strong>：maj7 コードの 11度（4度）のように、3度と半音でぶつかって濁る音は基本避ける（♯11 にすると解決します）。</li>
+          <li><strong>ガイドトーン</strong>：コードの性格を決めるのは 3度と7度。この2音だけでもコード感は成立します。</li>
+          <li><strong>ルートレスヴォイシング</strong>：ベースがルートを担当する前提で、ピアノは 3・7・テンションだけを弾くジャズの基本形。抜けがよく、歌の邪魔をしません。</li>
+          <li><strong>ドロップ2</strong>：密集した和音の上から2番目の音を1オクターブ下げて広げる手法。ギターやホーンのアレンジで多用されます。</li>
+        </ul>
+        <div class="btn-row">
+          <button class="btn" id="voicing-compare">▶ 比較：Cmaj9 を「密集」→「ルートレス」→「ドロップ2」で聴く</button>
+        </div>
+        <p id="voicing-now" class="readout">比較再生すると、ここに今のヴォイシングが表示されます。</p>
+      </div>
+      <button class="btn complete-btn" data-complete="tensions">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 15. 用語集 ============ -->
     <section class="lesson" id="lesson-glossary" data-lesson="glossary">
-      <h1>10. 用語集・まとめ表</h1>
+      <h1>15. 用語集・まとめ表</h1>
       <div class="card">
         <div id="glossary-list"></div>
       </div>

@@ -216,3 +216,93 @@ dl.glossary dd{margin:0;color:#3d3a33}
   dl.glossary{grid-template-columns:1fr}
   dl.glossary dd{margin-bottom:8px}
 }
+
+/* ===== デザイン磨き込み（v2） ===== */
+body{background:linear-gradient(180deg,#faf7f1 0%,var(--bg) 240px)}
+.app-header{box-shadow:0 1px 12px rgba(60,45,20,.08)}
+.logo{color:var(--accent-2)}
+.logo::first-letter{color:var(--accent)}
+h1{
+  border-left:6px solid var(--accent);padding-left:12px;margin-top:2px;
+}
+.card{border-radius:16px;box-shadow:0 3px 14px rgba(60,45,20,.07)}
+.card h2{
+  display:inline-block;border-bottom:3px solid var(--accent-soft);
+  padding-bottom:2px;margin-bottom:10px;
+}
+.btn{border-radius:12px;box-shadow:0 2px 6px rgba(120,60,20,.25);transition:filter .15s,transform .05s}
+.btn.secondary{box-shadow:0 2px 6px rgba(30,70,95,.25)}
+.btn.ghost{box-shadow:none}
+.btn:focus-visible,.chip-btn:focus-visible,.sidebar button:focus-visible,
+.map-grid button:focus-visible,.key-white:focus-visible,.key-black:focus-visible{
+  outline:3px solid var(--accent-2);outline-offset:2px;
+}
+.sidebar button{border-radius:12px;transition:background .15s}
+.sidebar button.active{box-shadow:inset 3px 0 0 var(--accent)}
+.controls select{border-radius:10px;min-height:44px}
+.readout{border:1px solid var(--border)}
+table tr:nth-child(even) td{background:#fbf9f5}
+th{background:#e9eff2;color:#274b5e}
+.chip-btn{transition:background .15s,border-color .15s}
+.stack .block{box-shadow:0 1px 4px rgba(60,45,20,.08)}
+.btn-col{display:flex;flex-direction:column;gap:10px;margin:12px 0;align-items:flex-start}
+.piano-wrap{
+  background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 8px 6px;
+  scrollbar-width:thin;
+}
+.key-white{transition:background .1s}
+.key-black{box-shadow:0 3px 5px rgba(0,0,0,.35)}
+.staff{border-radius:12px}
+.circle-key circle{transition:fill .15s}
+.quiz-options .btn{box-shadow:none}
+input[type="range"]{accent-color:var(--accent);min-height:32px}
+
+/* ===== スマホ最適化（v2） ===== */
+@media (max-width:820px){
+  .header-inner{gap:8px;padding:8px 12px}
+  .logo{font-size:17px}
+  .header-progress{margin-left:0;flex:1 1 100%;min-width:0}
+  .layout{padding:12px 10px 32px;gap:12px}
+  .sidebar{
+    position:sticky;top:96px;z-index:40;background:var(--bg);
+    padding:6px 2px;border-radius:12px;
+  }
+  .sidebar button{padding:9px 12px;font-size:14px;background:var(--surface);border:1px solid var(--border)}
+  .sidebar button.active{background:var(--accent-soft)}
+  h1{font-size:20px;padding-left:9px}
+  .lead{font-size:15.5px}
+  .card{padding:14px 13px;margin:12px 0}
+  .controls{gap:10px}
+  .controls label{flex:1 1 44%;font-size:13px}
+  .controls select{width:100%}
+  .btn-row{gap:8px}
+  .btn-row .btn{flex:1 1 auto;min-height:48px;padding:10px 12px;font-size:14.5px}
+  .btn-col{align-items:stretch}
+  .btn-col .btn{min-height:48px;text-align:left}
+  .piano{min-width:470px}
+  .key-white{height:148px}
+  .key-black{height:92px}
+  .staff{min-width:460px}
+  table{font-size:13.5px}
+  th,td{padding:6px 7px}
+  td .btn{padding:6px 9px;font-size:12.5px;margin:2px 0}
+  .stack{gap:7px}
+  .stack .block{min-width:70px;padding:8px 9px}
+  .stack .block b{font-size:16px}
+  .prog-now{font-size:16.5px;padding:10px 12px}
+  .quiz-options .btn{flex:1 1 44%;min-height:48px}
+  .quiz-q{font-size:16.5px}
+  .metro-dots .dot{width:21px;height:21px}
+  .noteval-row .nv-label{min-width:96px;font-size:14px}
+  .noteval-bar{max-width:44vw}
+  .rhythm-display .cell{width:38px;height:38px}
+  .stair .step{flex-basis:38px}
+  .map-grid{grid-template-columns:1fr 1fr}
+  .map-grid button{font-size:13.5px;padding:10px}
+  .complete-btn{width:100%;min-height:50px}
+  dl.glossary dt{margin-top:6px}
+}
+@media (max-width:420px){
+  .map-grid{grid-template-columns:1fr}
+  .controls label{flex:1 1 100%}
+}
