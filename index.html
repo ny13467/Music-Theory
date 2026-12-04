@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おんがく理論ラボ | 見て・聴いて学ぶ音楽理論</title>
+<meta name="description" content="音楽理論を体系的に、視覚的・聴覚的に学べるインタラクティブ学習アプリ。鍵盤・五線譜・五度圏を触って、音を聴きながら理解できます。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo">🎼 おんがく理論ラボ</div>
+    <div class="header-progress">
+      <span id="progress-label">学習進度 0%</span>
+      <div class="progress-bar"><div id="progress-fill"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="レッスン一覧"></nav>
+
+  <main class="content" id="content">
+
+    <!-- ============ ホーム ============ -->
+    <section class="lesson" id="lesson-home" data-lesson="home">
+      <h1>音楽理論を「見て・聴いて」学ぼう</h1>
+      <p class="lead">このアプリは、音楽理論を<strong>音の基礎 → 音階 → 度数 → コード → 五度圏 → コード進行 → リズム</strong>の順に、体系的に学べるように作られています。各レッスンでは鍵盤や五線譜が実際に動き、ボタンひとつで音が鳴るので、目と耳の両方で理解できます。</p>
+      <div class="card">
+        <h2>学び方のコツ</h2>
+        <ol>
+          <li>左のメニュー（スマホでは上部）から、順番にレッスンを進めるのがおすすめです。</li>
+          <li>各レッスンの最後にある「✓ このレッスンを完了にする」を押すと、進度が保存されます（この端末の中だけに保存されます）。</li>
+          <li>わからなくなったら、いつでも前のレッスンに戻って音を聴き直せます。</li>
+          <li>最後の「耳トレ・クイズ」で、耳で判別できるか試してみましょう。</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>全体マップ</h2>
+        <div class="map-grid" id="map-grid"></div>
+      </div>
+      <p class="note">※ 音が出ます。最初にどこかの「▶ 鳴らす」ボタンを押すと音声が有効になります。</p>
+    </section>
+
+    <!-- ============ 1. 音の名前と鍵盤 ============ -->
+    <section class="lesson" id="lesson-notes" data-lesson="notes">
+      <h1>1. 音の名前と鍵盤</h1>
+      <p class="lead">音楽の最小単位は「音（ピッチ）」です。ピアノの鍵盤で、音の並び方を体で覚えましょう。</p>
+
+      <div class="card">
+        <h2>白鍵と黒鍵</h2>
+        <p>白鍵は <strong>C（ド）D（レ）E（ミ）F（ファ）G（ソ）A（ラ）B（シ）</strong> の7音が繰り返し並んでいます。黒鍵は白鍵の「間」の音で、<strong>♯（シャープ）＝半音上げる</strong>、<strong>♭（フラット）＝半音下げる</strong>という名前が付きます。たとえば C の右隣の黒鍵は C♯ であり、D♭ でもあります（異名同音）。</p>
+        <p>黒鍵が「2つ・3つ」のグループで並んでいるのが目印です。<strong>2つ組の左隣の白鍵が C（ド）</strong>です。</p>
+        <div id="piano-notes" class="piano-wrap"></div>
+        <p class="hint">鍵盤をクリックすると音が鳴り、五線譜にその音が表示されます。</p>
+        <div class="staff-box"><svg id="staff-notes" class="staff" viewBox="0 0 640 170"></svg></div>
+        <p id="note-readout" class="readout">鍵盤を押してみてください。</p>
+      </div>
+
+      <div class="card">
+        <h2>オクターブ</h2>
+        <p>同じ名前の音が、1つ高い位置に現れるまでの距離を<strong>1オクターブ</strong>といいます。周波数はちょうど2倍。鍵盤では白鍵・黒鍵あわせて<strong>12個の鍵</strong>で1オクターブです。この「12」という数字が、音楽理論すべての土台になります。</p>
+        <div class="btn-row">
+          <button class="btn" data-play-octave>▶ C4 → C5 を聴く</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>半音と全音</h2>
+        <p>隣り合う鍵どうしの距離が<strong>半音</strong>、半音2つ分が<strong>全音</strong>です。白鍵どうしでも E–F と B–C の間には黒鍵がなく、ここは半音です。この2か所が、後で学ぶメジャースケールの形を決めています。</p>
+        <div class="stair" id="stair"></div>
+        <div class="btn-row">
+          <button class="btn" data-play-chromatic>▶ 半音で12音ぜんぶ登る（半音階）</button>
+        </div>
+      </div>
+      <button class="btn complete-btn" data-complete="notes">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 2. 音階スケール ============ -->
+    <section class="lesson" id="lesson-scales" data-lesson="scales">
+      <h1>2. 音階（スケール）</h1>
+      <p class="lead">スケールは「曲で使う音のセット」です。並び方のパターン（全音・半音の順番）さえ覚えれば、どの音から始めても同じ響きのスケールが作れます。</p>
+
+      <div class="card">
+        <h2>スケールを選んで聴いてみよう</h2>
+        <div class="controls">
+          <label>始まりの音（ルート）
+            <select id="scale-root"></select>
+          </label>
+          <label>スケールの種類
+            <select id="scale-type"></select>
+          </label>
+        </div>
+        <p id="scale-desc" class="desc"></p>
+        <p class="formula">並び方：<span id="scale-formula"></span></p>
+        <div id="piano-scale" class="piano-wrap"></div>
+        <div class="staff-box"><svg id="staff-scale" class="staff" viewBox="0 0 640 170"></svg></div>
+        <p id="scale-notes" class="readout"></p>
+        <div class="btn-row">
+          <button class="btn" id="scale-play-up">▶ 上行して鳴らす</button>
+          <button class="btn" id="scale-play-updown">▶ 上行→下行</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>大事なポイント</h2>
+        <ul>
+          <li><strong>メジャースケール</strong>は「全・全・半・全・全・全・半」。明るい響きの基準です。</li>
+          <li><strong>ナチュラルマイナー</strong>は「全・半・全・全・半・全・全」。メジャーの6番目の音から並べ替えたもの（平行調）でもあります。</li>
+          <li><strong>ペンタトニック</strong>は5音だけ。どの順で弾いても外れにくく、アドリブの入口に最適です。</li>
+          <li>スケールは「音のメニュー」。コード進行と組み合わせることで曲らしくなります。</li>
+        </ul>
+      </div>
+      <button class="btn complete-btn" data-complete="scales">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 3. 度数 ============ -->
+    <section class="lesson" id="lesson-intervals" data-lesson="intervals">
+      <h1>3. 度数（インターバル）</h1>
+      <p class="lead">2つの音の距離を「度数」で表します。コードもスケールも、実は度数の組み合わせでできています。</p>
+
+      <div class="card">
+        <h2>度数の表</h2>
+        <p>C（ド）を基準に、各度数がどれだけ離れているか、聴き比べられます。「和音で」は2音同時、「順番に」は低い音→高い音の順に鳴ります。</p>
+        <div id="interval-table"></div>
+      </div>
+
+      <div class="card">
+        <h2>覚え方</h2>
+        <ul>
+          <li>1・4・5・8度は<strong>完全</strong>（完全5度＝ドとソ、など）。澄んだ、安定した響き。</li>
+          <li>2・3・6・7度は<strong>長／短</strong>の2種類。半音1つ違いで明るさが変わります。</li>
+          <li>完全4度と完全5度は表裏一体（転回）の関係。ド→ソ（5度）の上下をひっくり返すとソ→ド（4度）。</li>
+          <li>三全音（増4度／減5度、半音6つ）は不安定で、解決したがる響き。ブルースやジャズの要です。</li>
+        </ul>
+        <div id="piano-interval" class="piano-wrap"></div>
+        <p id="interval-readout" class="readout">表のボタンを押すと、ここに2音が表示されます。</p>
+      </div>
+      <button class="btn complete-btn" data-complete="intervals">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 4. コード三和音 ============ -->
+    <section class="lesson" id="lesson-chords" data-lesson="chords">
+      <h1>4. コード（三和音）</h1>
+      <p class="lead">音を3つ重ねると「コード（和音）」になります。基本は、スケールの音を<strong>1つ飛ばしに積み上げる</strong>こと。</p>
+
+      <div class="card">
+        <h2>三和音を作ってみよう</h2>
+        <div class="controls">
+          <label>ルート
+            <select id="chord-root"></select>
+          </label>
+          <label>コードの種類
+            <select id="chord-type"></select>
+          </label>
+        </div>
+        <p id="chord-desc" class="desc"></p>
+        <div class="stack" id="chord-stack"></div>
+        <div id="piano-chord" class="piano-wrap"></div>
+        <div class="staff-box"><svg id="staff-chord" class="staff" viewBox="0 0 640 170"></svg></div>
+        <p id="chord-notes" class="readout"></p>
+        <div class="btn-row">
+          <button class="btn" id="chord-play-block">▶ 同時に鳴らす</button>
+          <button class="btn" id="chord-play-arp">▶ 分散和音（アルペジオ）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>三和音の4つの性格</h2>
+        <ul>
+          <li><strong>メジャー</strong>（長3度＋短3度）＝明るい。土台の安定感。</li>
+          <li><strong>マイナー</strong>（短3度＋長3度）＝暗い・切ない。真ん中の音が半音下がっただけ。</li>
+          <li><strong>ディミニッシュ</strong>（短3度＋短3度）＝緊張。不安定で次に進みたがる。</li>
+          <li><strong>オーギュメント</strong>（長3度＋長3度）＝浮遊感。夢の中のような響き。</li>
+        </ul>
+        <p>つまり三和音は「3度の積み方」の違いだけ。耳で聴き分ける練習はクイズでできます。</p>
+      </div>
+      <button class="btn complete-btn" data-complete="chords">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 5. 四和音 ============ -->
+    <section class="lesson" id="lesson-chords7" data-lesson="chords7">
+      <h1>5. 四和音とテンション</h1>
+      <p class="lead">三和音にもう1音、7度を積むと<strong>四和音（セブンスコード）</strong>になります。ジャズやシティポップの「おしゃれ」な響きの正体です。</p>
+
+      <div class="card">
+        <h2>四和音を選んで聴いてみよう</h2>
+        <div class="controls">
+          <label>ルート
+            <select id="chord7-root"></select>
+          </label>
+          <label>コードの種類
+            <select id="chord7-type"></select>
+          </label>
+        </div>
+        <p id="chord7-desc" class="desc"></p>
+        <div class="stack" id="chord7-stack"></div>
+        <div id="piano-chord7" class="piano-wrap"></div>
+        <p id="chord7-notes" class="readout"></p>
+        <div class="btn-row">
+          <button class="btn" id="chord7-play-block">▶ 同時に鳴らす</button>
+          <button class="btn" id="chord7-play-arp">▶ 分散和音（アルペジオ）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>よく使う四和音</h2>
+        <ul>
+          <li><strong>maj7</strong>：メジャー三和音＋長7度。爽やかで洗練された響き。</li>
+          <li><strong>7（ドミナントセブン）</strong>：メジャー三和音＋短7度。ブルース／ロックの推進力。トニックに解決したがります。</li>
+          <li><strong>m7</strong>：マイナー三和音＋短7度。メロウで丸い。ネオソウルやチル系の中心。</li>
+          <li><strong>m7(♭5)</strong>：減三和音＋短7度。ジャズの ii–V–I の入り口。</li>
+          <li><strong>sus4</strong>：3度の代わりに4度。宙ぶらりんで、3度に解決すると気持ちいい。</li>
+          <li><strong>add9</strong>：三和音＋9度（2度のオクターブ上）。透明感のある広がり。</li>
+        </ul>
+      </div>
+      <button class="btn complete-btn" data-complete="chords7">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 6. 五度圏 ============ -->
+    <section class="lesson" id="lesson-circle" data-lesson="circle">
+      <h1>6. 五度圏（Circle of Fifths）</h1>
+      <p class="lead">12のキーを「完全5度」ずつ円に並べたもの。調号の数、近い調、コード進行の流れが一目でわかります。音楽理論の地図です。</p>
+
+      <div class="card">
+        <div class="circle-wrap">
+          <svg id="circle-svg" viewBox="0 0 420 420" role="img" aria-label="五度圏"></svg>
+        </div>
+        <div id="circle-detail" class="desc"></div>
+        <div class="btn-row">
+          <button class="btn" id="circle-play-scale">▶ このキーのスケールを鳴らす</button>
+          <button class="btn" id="circle-play-chord">▶ トニックコードを鳴らす</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>五度圏の読み方</h2>
+        <ul>
+          <li>時計回り＝完全5度上。♯が1つずつ増えます（C→G→D→A…）。</li>
+          <li>反時計回り＝完全5度下（＝完全4度上）。♭が1つずつ増えます（C→F→B♭→E♭…）。</li>
+          <li>円の内側は平行短調（同じ調号のマイナーキー）。</li>
+          <li>隣り合うキーは「近い調」で、転調しやすく、共通のコードも多い関係です。</li>
+          <li>コード進行の ii–V–I は、五度圏を反時計回りに進む動き（例：Dm→G→C）。だから自然に聴こえます。</li>
+        </ul>
+      </div>
+      <button class="btn complete-btn" data-complete="circle">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 7. ダイアトニックと進行 ============ -->
+    <section class="lesson" id="lesson-progressions" data-lesson="progressions">
+      <h1>7. ダイアトニックコードとコード進行</h1>
+      <p class="lead">キー（調）のスケール内の音だけで作れるコードを<strong>ダイアトニックコード</strong>といいます。ヒット曲の多くは、この7つ（または3〜4つ）の組み替えでできています。</p>
+
+      <div class="card">
+        <h2>キーを選ぶ</h2>
+        <div class="controls">
+          <label>キー
+            <select id="prog-key"></select>
+          </label>
+          <label>モード
+            <select id="prog-mode">
+              <option value="major">メジャーキー</option>
+              <option value="minor">マイナーキー</option>
+            </select>
+          </label>
+        </div>
+        <div id="diatonic-table"></div>
+        <p class="hint">コード名をクリックすると、そのコードが鳴ります。</p>
+      </div>
+
+      <div class="card">
+        <h2>定番のコード進行を聴く</h2>
+        <div class="controls">
+          <label>進行パターン
+            <select id="prog-preset"></select>
+          </label>
+          <label>テンポ <span id="prog-tempo-label">92 BPM</span>
+            <input type="range" id="prog-tempo" min="60" max="140" value="92">
+          </label>
+        </div>
+        <p id="prog-desc" class="desc"></p>
+        <div id="prog-now" class="prog-now">▶ 再生ボタンで進行が流れます</div>
+        <div id="piano-prog" class="piano-wrap"></div>
+        <div class="btn-row">
+          <button class="btn" id="prog-play">▶ 進行を再生</button>
+          <button class="btn" id="prog-stop">■ 止める</button>
+        </div>
+        <p>ローマ数字（I, ii, V…）で書けば、キーを変えても同じ進行を再現できます。これが「移調」の基本です。キーを変えて同じパターンを聴き比べてみてください。</p>
+      </div>
+      <button class="btn complete-btn" data-complete="progressions">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 8. リズムと拍子 ============ -->
+    <section class="lesson" id="lesson-rhythm" data-lesson="rhythm">
+      <h1>8. リズムと拍子</h1>
+      <p class="lead">音の高さと同じくらい大事なのが時間の設計。拍子と音符の長さを、聴きながら掴みましょう。</p>
+
+      <div class="card">
+        <h2>メトロノーム</h2>
+        <div class="controls">
+          <label>テンポ <span id="metro-tempo-label">100 BPM</span>
+            <input type="range" id="metro-tempo" min="40" max="200" value="100">
+          </label>
+          <label>拍子
+            <select id="metro-sig">
+              <option value="4">4/4（4拍子）</option>
+              <option value="3">3/4（3拍子・ワルツ）</option>
+              <option value="2">2/4（2拍子）</option>
+              <option value="6">6/8（6/8拍子）</option>
+            </select>
+          </label>
+        </div>
+        <div id="metro-dots" class="metro-dots"></div>
+        <div class="btn-row">
+          <button class="btn" id="metro-toggle">▶ メトロノーム開始</button>
+        </div>
+        <p>1拍目にアクセント（高い音）が付きます。拍子は「何拍で1小節がひと回りするか」の約束事です。</p>
+      </div>
+
+      <div class="card">
+        <h2>音符の長さ</h2>
+        <div id="note-values"></div>
+        <p>長さは2分木のように半分ずつ。8分音符2つ＝4分音符1つ、という足し算でリズムができています。</p>
+        <h3>リズムパターンを聴く</h3>
+        <div class="btn-row" id="rhythm-patterns"></div>
+        <div id="rhythm-display" class="rhythm-display"></div>
+      </div>
+      <button class="btn complete-btn" data-complete="rhythm">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 9. 耳トレクイズ ============ -->
+    <section class="lesson" id="lesson-quiz" data-lesson="quiz">
+      <h1>9. 耳トレ・クイズ</h1>
+      <p class="lead">知識は「耳でわかる」ようになって完成です。3つのモードで10問ずつ挑戦できます。</p>
+
+      <div class="card">
+        <div class="controls">
+          <label>モード
+            <select id="quiz-mode">
+              <option value="interval">度数を当てる</option>
+              <option value="chord">コードの種類を当てる</option>
+              <option value="scale">スケールの種類を当てる</option>
+            </select>
+          </label>
+          <button class="btn" id="quiz-start">クイズ開始（10問）</button>
+        </div>
+        <div id="quiz-area">
+          <p class="desc">モードを選んで開始してください。出題音は何度でも聴き直せます。</p>
+        </div>
+        <div id="quiz-score" class="readout"></div>
+      </div>
+      <button class="btn complete-btn" data-complete="quiz">✓ このレッスンを完了にする</button>
+    </section>
+
+    <!-- ============ 10. 用語集 ============ -->
+    <section class="lesson" id="lesson-glossary" data-lesson="glossary">
+      <h1>10. 用語集・まとめ表</h1>
+      <div class="card">
+        <div id="glossary-list"></div>
+      </div>
+      <div class="card">
+        <h2>半音数 → 度数 早見表</h2>
+        <div id="quick-table"></div>
+      </div>
+      <button class="btn complete-btn" data-complete="glossary">✓ このレッスンを完了にする</button>
+    </section>
+
+  </main>
+</div>
+
+<footer class="app-footer">
+  <p>おんがく理論ラボ — Web Audio API で音を生成しています。進度はブラウザの localStorage に保存されます。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
